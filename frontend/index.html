@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RutaSegura | Demo NewSQL</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <span class="tag">Demo universitaria con NewSQL</span>
+      <h1>RutaSegura</h1>
+      <p>
+        Aplicación simple para reportar problemas de tránsito en Lima y demostrar cómo una base de datos
+        <strong>NewSQL</strong> puede guardar reportes ciudadanos con SQL, consistencia y escalabilidad.
+      </p>
+    </div>
+    <div class="hero-card">
+      <strong>Base de datos usada</strong>
+      <span>CockroachDB</span>
+      <small>SQL + ACID + arquitectura distribuida</small>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card form-card">
+      <div class="section-title">
+        <span class="number">1</span>
+        <div>
+          <h2>Reporte ciudadano</h2>
+          <p>Registra una incidencia realista de tránsito.</p>
+        </div>
+      </div>
+
+      <form id="reportForm">
+        <label>
+          Tipo de incidente
+          <select name="tipo_incidente" required>
+            <option value="MAL_ESTACIONADO">Vehículo mal estacionado</option>
+            <option value="BLOQUEO_COCHERA">Bloqueo de cochera</option>
+            <option value="INVASION_VEREDA">Invasión de vereda</option>
+            <option value="ACCIDENTE">Accidente de tránsito</option>
+            <option value="CONDUCTA_IMPRUDENTE">Conducta imprudente</option>
+          </select>
+        </label>
+
+        <label>
+          Distrito
+          <input name="distrito" placeholder="Ejemplo: San Miguel" required />
+        </label>
+
+        <label>
+          Ubicación
+          <input name="ubicacion" placeholder="Ejemplo: Av. La Marina cuadra 22" required />
+        </label>
+
+        <label>
+          Prioridad
+          <select name="prioridad" required>
+            <option value="BAJA">Baja</option>
+            <option value="MEDIA" selected>Media</option>
+            <option value="ALTA">Alta</option>
+          </select>
+        </label>
+
+        <label>
+          Descripción
+          <textarea name="descripcion" placeholder="Describe el problema observado..." required></textarea>
+        </label>
+
+        <div class="coords">
+          <label>
+            Latitud opcional
+            <input name="latitud" type="number" step="0.000001" placeholder="-12.0764" />
+          </label>
+          <label>
+            Longitud opcional
+            <input name="longitud" type="number" step="0.000001" placeholder="-77.0951" />
+          </label>
+        </div>
+
+        <button type="submit" class="primary">Guardar reporte en NewSQL</button>
+      </form>
+      <p id="message" class="message"></p>
+    </section>
+
+    <section class="card list-card">
+      <div class="section-title">
+        <span class="number">2</span>
+        <div>
+          <h2>Panel de incidencias</h2>
+          <p>Reportes recuperados desde CockroachDB.</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="seedBtn">Cargar demo</button>
+        <button id="refreshBtn">Actualizar</button>
+        <button id="clearBtn" class="danger">Limpiar</button>
+      </div>
+
+      <div class="filters">
+        <select id="filterTipo">
+          <option value="">Todos los tipos</option>
+          <option value="MAL_ESTACIONADO">Mal estacionado</option>
+          <option value="BLOQUEO_COCHERA">Bloqueo cochera</option>
+          <option value="INVASION_VEREDA">Invasión vereda</option>
+          <option value="ACCIDENTE">Accidente</option>
+          <option value="CONDUCTA_IMPRUDENTE">Conducta imprudente</option>
+        </select>
+        <select id="filterEstado">
+          <option value="">Todos los estados</option>
+          <option value="PENDIENTE">Pendiente</option>
+          <option value="EN_REVISION">En revisión</option>
+          <option value="ATENDIDO">Atendido</option>
+        </select>
+      </div>
+
+      <div id="reports" class="reports"></div>
+    </section>
+
+    <aside class="card newsql-card">
+      <div class="section-title">
+        <span class="number">3</span>
+        <div>
+          <h2>NewSQL en acción</h2>
+          <p>Lo importante para tu exposición.</p>
+        </div>
+      </div>
+
+      <div id="statusBox" class="status-box">Conectando con CockroachDB...</div>
+
+      <div class="stats-grid">
+        <div>
+          <strong id="totalReports">0</strong>
+          <span>reportes</span>
+        </div>
+        <div>
+          <strong id="highPriority">0</strong>
+          <span>alta prioridad</span>
+        </div>
+      </div>
+
+      <h3>¿Dónde se ve NewSQL?</h3>
+      <ul class="simple-list">
+        <li><strong>SQL:</strong> los reportes se guardan en una tabla relacional.</li>
+        <li><strong>ACID:</strong> cada registro se confirma como una transacción.</li>
+        <li><strong>Escalabilidad:</strong> CockroachDB está pensado para distribuir datos en varios nodos.</li>
+        <li><strong>Disponibilidad:</strong> en un entorno real puede tolerar fallos mejor que una BD centralizada.</li>
+      </ul>
+
+      <h3>Consulta SQL de ejemplo</h3>
+      <pre><code>SELECT distrito, count(*)
+FROM reportes_transito
+GROUP BY distrito
+ORDER BY count DESC;</code></pre>
+
+      <div class="mini-section">
+        <h3>Top distritos</h3>
+        <div id="districtStats" class="bars"></div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="explain card">
+    <h2>Idea de la demo</h2>
+    <p>
+      El ciudadano registra una incidencia de tránsito. El backend recibe el reporte mediante una API REST y lo guarda
+      en CockroachDB, una base de datos NewSQL. Luego el panel consulta esos datos para mostrar reportes, estados y
+      estadísticas. Así se demuestra de forma sencilla cómo NewSQL combina SQL tradicional con una arquitectura moderna
+      para aplicaciones que podrían crecer por distritos, municipalidades o zonas de Lima.
+    </p>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
